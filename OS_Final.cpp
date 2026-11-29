@@ -1,4 +1,5 @@
 // OS_Final.cpp : This file contains the 'main' function. Program execution begins and ends there.
+// By : Josh Pippen and Jacob Dodge
 
 #include <iostream>
 #include <stdlib.h>
@@ -164,7 +165,9 @@ void OPT(int memorySize, Node* currNode) {
         
         currNode = currNode->next;
     }
+    delete[] distArr;
 
+    std::cout << "Total Page Faults: " << pageFaults << "\n\n";
 }
 
 
