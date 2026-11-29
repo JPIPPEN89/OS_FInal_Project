@@ -82,6 +82,8 @@ void FIFO(int memorySize, Node* currNode) {
     std::cout << "Total Page Faults: " << pageFaults << "\n\n";
 }
 
+
+//for copying memory from the current node to the next in the linked list
 void copyMemory(int memorySize, Node* currNode) {
 for (int i = 0; i < memorySize; i++) {
     if (currNode->next != nullptr) {
@@ -96,9 +98,7 @@ void OPT(int memorySize, Node* currNode) {
     int* distArr = new int[memorySize];
     Node* headNode = currNode;
 
-    for (int i = 0; i < memorySize; i++) {
-        distArr[i] = -1;
-	}
+    
 
     while (currNode != nullptr) {
         for (int i = 0; i < memorySize; i++) {
@@ -115,9 +115,15 @@ void OPT(int memorySize, Node* currNode) {
             }
             //detects if memory is full and begins opt process
             else if (i == memorySize - 1) {
+
 				copyMemory(memorySize, currNode);//copying memory to next node before start traversing linked list
 				int currDistance = 0;
                 Node* tempNode = currNode->next;//tempNode used to traverse remaining references
+
+                for (int i = 0; i < memorySize; i++) {
+                    distArr[i] = -1;
+                }
+
                 while (tempNode != nullptr) {
 
                     for (int j = 0; j < memorySize; j++) {
@@ -128,6 +134,24 @@ void OPT(int memorySize, Node* currNode) {
                     tempNode = tempNode->next;
                     currDistance++;
                 }
+
+				//loop through the distArr to find the largest distance, which will be the page to replace
+				int maxDistance = -1; 
+				int maxIndex = -1;
+                for (int i = 0; i < memorySize; i++) {
+                    // means that the page is not referenced again and is the best one to replace
+                    if (distArr[i] == -1) {
+                        maxIndex = i;
+                        break;
+                    }
+
+                    if (distArr[i] > maxDistance) {
+                        maxDistance = distArr[i];
+                        maxIndex = i;
+                    }
+				}
+
+				currNode->memory[maxIndex] = currNode->reference;
 				//NExt step is to find the largest distance in distArr, which will be the page to replace
                 //WHEN I COME BACK START HERE****************************
                 
@@ -274,6 +298,11 @@ int main()
     }
 
     // OPT will be added here later.
+    else if (algorithm == 'O') {
+        std::cout << "Algorithm: OPT\n\n";
+        OPT(memorySize, headNode);
+        displayMemory(memorySize, headNode);
+	}
 
     else {
         std::cout << "Unsupported algorithm.\n";
