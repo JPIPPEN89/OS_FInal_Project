@@ -82,6 +82,68 @@ void FIFO(int memorySize, Node* currNode) {
     std::cout << "Total Page Faults: " << pageFaults << "\n\n";
 }
 
+void copyMemory(int memorySize, Node* currNode) {
+for (int i = 0; i < memorySize; i++) {
+    if (currNode->next != nullptr) {
+        currNode->next->memory[i] = currNode->memory[i];
+    }
+}
+}
+
+void OPT(int memorySize, Node* currNode) {
+    int pageFaults = 0;
+    //lets us know what array 
+    int* distArr = new int[memorySize];
+    Node* headNode = currNode;
+
+    for (int i = 0; i < memorySize; i++) {
+        distArr[i] = -1;
+	}
+
+    while (currNode != nullptr) {
+        for (int i = 0; i < memorySize; i++) {
+            //checks to see if reference exists in memory, if so breaks from for loop
+            if (currNode->memory[i] == currNode->reference) {
+                break;
+            }
+            //checks for a -1, which represents a blank space in memory, then adds the reference
+            else if (currNode->memory[i] == -1) {
+                currNode->memory[i] = currNode->reference;
+                currNode->pageFault = true;
+                pageFaults++;
+                break;
+            }
+            //detects if memory is full and begins opt process
+            else if (i == memorySize - 1) {
+				copyMemory(memorySize, currNode);//copying memory to next node before start traversing linked list
+				int currDistance = 0;
+                Node* tempNode = currNode->next;//tempNode used to traverse remaining references
+                while (tempNode != nullptr) {
+
+                    for (int j = 0; j < memorySize; j++) {
+						if (tempNode->reference == currNode->memory[j] && distArr[j] == -1) {
+                            distArr[j] = currDistance;
+						}
+                    }
+                    tempNode = tempNode->next;
+                    currDistance++;
+                }
+				//NExt step is to find the largest distance in distArr, which will be the page to replace
+                //WHEN I COME BACK START HERE****************************
+                
+                currNode->pageFault = true;
+                
+                pageFaults++;
+            }
+        }
+		copyMemory(memorySize, currNode);
+        
+        currNode = currNode->next;
+    }
+
+}
+
+
 
 //  -DISPLAY MEMORY-
 // Displays the memory states stored in the linked list.
